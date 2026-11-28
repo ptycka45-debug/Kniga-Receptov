@@ -4,11 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#c85a32">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Мои Рецепты">
   <title>Мои Рецепты</title>
-  <link id="manifest-link" rel="manifest" href="manifest.json">
+  <link rel="manifest" href="./manifest.json">
   <link id="apple-icon" rel="apple-touch-icon" href="">
   <link id="favicon" rel="icon" type="image/png" href="">
   <style>
@@ -23,7 +24,8 @@
       --text-muted: #736b63;
       --border: #e2dcd3;
       --danger: #d93838;
-      --success: #2e8555;
+      --fav: #e03e52;
+      --star: #f59e0b;
       --radius: 16px;
       --shadow: 0 4px 16px rgba(36, 33, 30, 0.06);
     }
@@ -45,7 +47,7 @@
     /* Header */
     header {
       background: var(--surface);
-      padding: 14px 16px;
+      padding: 12px 16px;
       position: sticky;
       top: 0;
       z-index: 20;
@@ -53,36 +55,60 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
 
     .header-title {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 700;
       margin: 0;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      white-space: nowrap;
     }
 
     .header-actions {
       display: flex;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .install-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      height: 38px;
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(200, 90, 50, 0.28);
+    }
+
+    .install-btn.visible {
+      display: inline-flex;
     }
 
     .icon-btn {
       background: var(--surface-alt);
       border: none;
       border-radius: 12px;
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 17px;
       cursor: pointer;
       color: var(--text);
       transition: 0.15s;
+      flex-shrink: 0;
     }
 
     .icon-btn:active {
@@ -98,12 +124,12 @@
 
     .search-box {
       position: relative;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .search-box input {
       width: 100%;
-      padding: 12px 16px 12px 40px;
+      padding: 11px 16px 11px 40px;
       border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--surface);
@@ -139,11 +165,11 @@
     }
 
     .cat-chip {
-      padding: 8px 14px;
+      padding: 7px 13px;
       border-radius: 20px;
       background: var(--surface);
       border: 1px solid var(--border);
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 500;
       white-space: nowrap;
       cursor: pointer;
@@ -157,11 +183,34 @@
       border-color: var(--primary);
     }
 
+    .cat-chip.fav-chip.active {
+      background: var(--fav);
+      border-color: var(--fav);
+    }
+
+    .status-chip {
+      padding: 5px 11px;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid transparent;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: 0.15s;
+    }
+
+    .status-chip.active {
+      background: #24211e;
+      color: #fff;
+    }
+
     /* Recipe List */
     .container {
       max-width: 800px;
       margin: 0 auto;
-      padding: 8px 16px;
+      padding: 6px 16px;
     }
 
     .recipe-grid {
@@ -173,7 +222,7 @@
     .recipe-card {
       background: var(--surface);
       border-radius: var(--radius);
-      padding: 16px;
+      overflow: hidden;
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
       cursor: pointer;
@@ -181,14 +230,38 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      position: relative;
     }
 
     .recipe-card:active {
       transform: scale(0.985);
     }
 
+    .card-thumb {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      display: block;
+      background: var(--surface-alt);
+    }
+
+    .card-content {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .card-cat {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--primary);
       text-transform: uppercase;
@@ -196,10 +269,82 @@
       margin-bottom: 4px;
     }
 
+    .fav-toggle {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s;
+    }
+
+    .fav-toggle:active {
+      transform: scale(0.88);
+    }
+
+    .recipe-card.has-photo .fav-toggle {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      border: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
     .card-title {
       font-size: 17px;
       font-weight: 700;
-      margin: 0 0 8px;
+      margin: 0 0 6px;
+    }
+
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-often {
+      background: #fff0e6;
+      color: #c85a32;
+    }
+
+    .status-tried {
+      background: #e7f6ed;
+      color: #217a4b;
+    }
+
+    .status-want {
+      background: #eef2ff;
+      color: #3b5bdb;
+    }
+
+    .rating-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #fef6e0;
+      color: #b45309;
     }
 
     .card-meta {
@@ -215,7 +360,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 8px;
+      margin-top: 6px;
     }
 
     .tag {
@@ -224,6 +369,73 @@
       padding: 3px 8px;
       border-radius: 6px;
       font-size: 12px;
+    }
+
+    /* Interactive Status & Rating controls */
+    .status-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .status-opt-btn {
+      flex: 1;
+      min-width: 105px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.12s;
+    }
+
+    .status-opt-btn.selected-often {
+      background: #fff0e6;
+      border-color: #c85a32;
+      color: #c85a32;
+    }
+
+    .status-opt-btn.selected-tried {
+      background: #e7f6ed;
+      border-color: #217a4b;
+      color: #217a4b;
+    }
+
+    .status-opt-btn.selected-want {
+      background: #eef2ff;
+      border-color: #3b5bdb;
+      color: #3b5bdb;
+    }
+
+    .stars-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .star-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 40px;
+      height: 38px;
+      font-size: 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ccc4ba;
+      transition: 0.12s;
+    }
+
+    .star-btn.active {
+      color: var(--star);
+      background: #fef6e0;
+      border-color: #fcd34d;
     }
 
     /* FAB */
@@ -305,6 +517,15 @@
     }
 
     /* Detail View */
+    .detail-photo {
+      width: 100%;
+      max-height: 280px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
     .detail-section {
       background: var(--surface);
       border-radius: var(--radius);
@@ -483,6 +704,28 @@
       gap: 8px;
     }
 
+    .photo-upload-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--surface);
+      text-align: center;
+    }
+
+    .photo-preview-wrap {
+      position: relative;
+      display: inline-block;
+      width: 100%;
+    }
+
+    .photo-preview-img {
+      width: 100%;
+      max-height: 210px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+
     .dynamic-row {
       display: flex;
       gap: 6px;
@@ -546,8 +789,9 @@
 <body>
 
 <header>
-  <h1 class="header-title">📖 Мои Рецепты</h1>
+  <h1 class="header-title">📖 Рецепты</h1>
   <div class="header-actions">
+    <button id="installAppBtn" class="install-btn" onclick="triggerInstallApp()">📲 Установить</button>
     <button class="icon-btn" onclick="openCategoriesModal()" title="Управление разделами">📂</button>
     <button class="icon-btn" onclick="openBackupModal()" title="Импорт и Экспорт JSON">💾</button>
   </div>
@@ -558,6 +802,7 @@
     <input type="text" id="searchInput" placeholder="Поиск по названию, продуктам или тегам..." oninput="renderRecipes()">
   </div>
   <div class="cats-scroll" id="categoryTabs"></div>
+  <div class="cats-scroll" id="statusTabs"></div>
 </div>
 
 <div class="container">
@@ -573,6 +818,7 @@
       <button class="icon-btn" onclick="closeModal('viewModal')">✕</button>
       <h2 id="viewTitle">Рецепт</h2>
       <div style="display:flex; gap:6px;">
+        <button class="icon-btn" id="viewFavBtn" title="В избранное">🤍</button>
         <button class="icon-btn" id="editRecipeBtn" title="Редактировать">✏️</button>
         <button class="icon-btn" id="deleteRecipeBtn" title="Удалить" style="color:var(--danger)">🗑️</button>
       </div>
@@ -591,10 +837,51 @@
     </div>
     <div class="modal-body">
       <input type="hidden" id="editId">
+
       <div class="form-group">
-        <label>Название блюда *</label>
-        <input type="text" id="editTitle" class="form-control" placeholder="Например: Сырники в духовке">
+        <label>Фото блюда</label>
+        <input type="file" id="editPhotoInput" accept="image/*" style="display:none" onchange="handlePhotoSelect(event)">
+        <div class="photo-upload-box" id="photoUploadBox">
+          <div id="photoEmptyState">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('editPhotoInput').click()">📷 Добавить или снять фото</button>
+          </div>
+          <div id="photoPreviewState" style="display:none;">
+            <div class="photo-preview-wrap">
+              <img id="editPhotoPreview" class="photo-preview-img" src="" alt="Фото блюда">
+            </div>
+            <div style="display:flex; gap:8px; justify-content:center; margin-top:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('editPhotoInput').click()">Заменить</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="removeEditPhoto()">Удалить фото</button>
+            </div>
+          </div>
+        </div>
       </div>
+
+      <div class="form-row" style="align-items:end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Название блюда *</label>
+          <input type="text" id="editTitle" class="form-control" placeholder="Например: Сырники в духовке">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <button type="button" id="editFavToggleBtn" class="btn btn-secondary" style="width:100%; height:42px;" onclick="toggleEditorFavorite()">🤍 В избранное</button>
+        </div>
+      </div>
+      <div style="height:14px;"></div>
+
+      <div class="form-group">
+        <label>Статус приготовления</label>
+        <div class="status-selector" id="editStatusSelector">
+          <button type="button" class="status-opt-btn" data-val="often" onclick="setEditorStatus('often')">🔥 Готовлю часто</button>
+          <button type="button" class="status-opt-btn" data-val="tried" onclick="setEditorStatus('tried')">✅ Пробовала</button>
+          <button type="button" class="status-opt-btn" data-val="want" onclick="setEditorStatus('want')">📌 Попробовать</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Оценка блюда (от 1 до 5)</label>
+        <div class="stars-row" id="editStarsRow"></div>
+      </div>
+
       <div class="form-row">
         <div class="form-group">
           <label>Раздел (категория)</label>
@@ -617,7 +904,7 @@
       </div>
 
       <div class="form-group">
-        <label>КБЖУ (на 100 г или на порцию)</label>
+        <label>КБЖУ (на 100 г готового блюда)</label>
         <div class="form-row-4">
           <input type="text" id="editKcal" class="form-control" placeholder="Ккал">
           <input type="text" id="editProt" class="form-control" placeholder="Белки">
@@ -690,7 +977,7 @@
       <div class="detail-section">
         <h3>📤 Резервная копия (Экспорт)</h3>
         <p style="font-size:14px; color:var(--text-muted); margin-top:0;">
-          Сохраните все ваши рецепты и разделы в один файл для переноса на другое устройство или хранения в облаке.
+          Сохраните все ваши рецепты (включая фото, избранное, статусы и оценки) в один файл.
         </p>
         <button class="btn btn-secondary" style="width:100%" onclick="exportAllData()">Скачать базу рецептов (.json)</button>
       </div>
@@ -699,36 +986,34 @@
 </div>
 
 <script>
-  // --- 1. ГЕНЕРАЦИЯ РАСТРОВОЙ ИКОНКИ PNG ДЛЯ PWA ---
-  function generateAppIcons() {
+  // --- 1. PWA УСТАНОВКА И SERVICE WORKER ---
+  let deferredInstallPrompt = null;
+  const installBtn = document.getElementById('installAppBtn');
+
+  function isStandaloneMode() {
+    return window.matchMedia('(display-mode: standalone)').matches ||
+           window.navigator.standalone === true;
+  }
+
+  (function setFavicons() {
     const canvas = document.createElement('canvas');
     canvas.width = 512;
     canvas.height = 512;
     const ctx = canvas.getContext('2d');
-
-    // Фон
     ctx.fillStyle = '#c85a32';
     ctx.fillRect(0, 0, 512, 512);
-
-    // Декоративный круг
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.fillStyle = 'rgba(255,255,255,0.15)';
     ctx.beginPath();
     ctx.arc(256, 256, 195, 0, Math.PI * 2);
     ctx.fill();
-
-    // Книга / Блокнот
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
     ctx.roundRect(146, 126, 220, 260, 24);
     ctx.fill();
-
-    // Корешок
     ctx.fillStyle = '#f2d3c7';
     ctx.beginPath();
     ctx.roundRect(146, 126, 36, 260, [24, 0, 0, 24]);
     ctx.fill();
-
-    // Строчки на странице
     ctx.fillStyle = '#c85a32';
     ctx.beginPath();
     ctx.roundRect(212, 185, 118, 16, 8);
@@ -736,38 +1021,55 @@
     ctx.roundRect(212, 260, 110, 14, 7);
     ctx.roundRect(212, 295, 75, 14, 7);
     ctx.fill();
-
     const pngUrl = canvas.toDataURL('image/png');
     document.getElementById('apple-icon').href = pngUrl;
     document.getElementById('favicon').href = pngUrl;
+  })();
 
-    // Динамический манифест с встроенной PNG-иконкой
-    const manifestObj = {
-      name: "Мои Рецепты",
-      short_name: "Рецепты",
-      start_url: "./index.html",
-      display: "standalone",
-      background_color: "#f6f4f0",
-      theme_color: "#c85a32",
-      icons: [
-        { src: pngUrl, sizes: "192x192", type: "image/png", purpose: "any maskable" },
-        { src: pngUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
-      ]
-    };
-    const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
-    document.getElementById('manifest-link').href = URL.createObjectURL(blob);
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (!isStandaloneMode()) {
+      installBtn.classList.add('visible');
+    }
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    installBtn.classList.remove('visible');
+  });
+
+  if (isStandaloneMode()) {
+    installBtn.classList.remove('visible');
   }
 
-  generateAppIcons();
+  async function triggerInstallApp() {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === 'accepted') {
+        installBtn.classList.remove('visible');
+      }
+      deferredInstallPrompt = null;
+    } else {
+      alert('Чтобы установить как отдельное приложение: нажмите меню браузера (⋮) и выберите «Установить приложение».');
+    }
+  }
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
     });
   }
 
   // --- 2. ДАННЫЕ И СОСТОЯНИЕ ---
   const STORAGE_KEY = 'cookbook_pwa_v1';
+
+  const STATUS_META = {
+    often: { label: '🔥 Готовлю часто', cls: 'status-often' },
+    tried: { label: '✅ Пробовала', cls: 'status-tried' },
+    want:  { label: '📌 Попробовать', cls: 'status-want' }
+  };
 
   const defaultData = {
     categories: [
@@ -778,40 +1080,19 @@
       "Салаты и закуски",
       "Соусы и маринады"
     ],
-    recipes: [
-      {
-        id: "demo-1",
-        title: "Домашние пельмени (базовый рецепт)",
-        category: "Заготовки в морозилку",
-        time: "1 ч 30 мин",
-        portions: 4,
-        yield: "около 950 г (75–80 шт)",
-        kbju: { kcal: "245", protein: "12.5", fat: "11.0", carbs: "24.0" },
-        ingredients: [
-          { name: "Мука пшеничная", amount: 450, unit: "г" },
-          { name: "Вода тёплая", amount: 200, unit: "мл" },
-          { name: "Яйцо куриное", amount: 1, unit: "шт" },
-          { name: "Масло растительное", amount: 15, unit: "мл" },
-          { name: "Фарш (свинина + говядина)", amount: 500, unit: "г" },
-          { name: "Лук репчатый", amount: 120, unit: "г" },
-          { name: "Соль (в тесто и фарш)", amount: 10, unit: "г" }
-        ],
-        steps: [
-          "Смешать яйцо, тёплую воду, соль и растительное масло. Постепенно всыпать просеянную муку и замесить тугое эластичное тесто.",
-          "Накрыть тесто плёнкой или миской и оставить отдохнуть на 30 минут при комнатной температуре.",
-          "Лук мелко нарезать или пробить блендером, смешать с фаршем, солью, перцем и 30–40 мл ледяной воды для сочности.",
-          "Раскатать тесто, вырезать кружочки, слепить пельмени и заморозить на припылённой мукой доске."
-        ],
-        tags: ["в морозилку", "тесто", "классика"],
-        notes: "Это пример карточки рецепта. Вы можете изменить его, удалить или загрузить свои рецепты через кнопку 💾 вверху."
-      }
-    ]
+    recipes: []
   };
 
   let appData = loadData();
   let activeCategory = 'ALL';
+  let activeStatusFilter = 'ALL';
   let currentScaleFactor = 1;
   let currentViewingRecipe = null;
+
+  let currentEditPhotoData = '';
+  let currentEditFavorite = false;
+  let currentEditStatus = '';
+  let currentEditRating = 0;
 
   function loadData() {
     try {
@@ -827,13 +1108,62 @@
   }
 
   function saveData() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    } catch (e) {
+      alert('Память браузера заполнена. Сделайте экспорт базы в JSON.');
+    }
   }
 
-  // --- 3. РЕНДЕР ГЛАВНОГО ЭКРАНА ---
+  // --- 3. ИЗБРАННОЕ, СТАТУСЫ И ОЦЕНКА ---
+  function toggleFavorite(id, event) {
+    if (event) event.stopPropagation();
+    const rec = appData.recipes.find(r => r.id === id);
+    if (!rec) return;
+    rec.favorite = !rec.favorite;
+    saveData();
+    renderCategories();
+    renderRecipes();
+    if (currentViewingRecipe && currentViewingRecipe.id === id) {
+      updateViewFavButton(rec.favorite);
+    }
+  }
+
+  function updateViewFavButton(isFav) {
+    document.getElementById('viewFavBtn').textContent = isFav ? '❤️' : '🤍';
+  }
+
+  function quickSetStatus(id, statusVal) {
+    const rec = appData.recipes.find(r => r.id === id);
+    if (!rec) return;
+    rec.status = (rec.status === statusVal) ? '' : statusVal;
+    saveData();
+    renderStatusTabs();
+    renderRecipes();
+    if (currentViewingRecipe && currentViewingRecipe.id === id) {
+      renderViewBody();
+    }
+  }
+
+  function quickSetRating(id, ratingVal) {
+    const rec = appData.recipes.find(r => r.id === id);
+    if (!rec) return;
+    rec.rating = (rec.rating === ratingVal) ? 0 : ratingVal;
+    saveData();
+    renderRecipes();
+    if (currentViewingRecipe && currentViewingRecipe.id === id) {
+      renderViewBody();
+    }
+  }
+
+  // --- 4. РЕНДЕР ГЛАВНОГО ЭКРАНА ---
   function renderCategories() {
     const container = document.getElementById('categoryTabs');
+    const favCount = appData.recipes.filter(r => r.favorite).length;
+
     let html = `<button class="cat-chip ${activeCategory === 'ALL' ? 'active' : ''}" onclick="selectCategory('ALL')">Все (${appData.recipes.length})</button>`;
+    html += `<button class="cat-chip fav-chip ${activeCategory === 'FAV' ? 'active' : ''}" onclick="selectCategory('FAV')">❤️ Избранное (${favCount})</button>`;
+
     appData.categories.forEach(cat => {
       const count = appData.recipes.filter(r => r.category === cat).length;
       const isActive = activeCategory === cat ? 'active' : '';
@@ -842,9 +1172,29 @@
     container.innerHTML = html;
   }
 
+  function renderStatusTabs() {
+    const container = document.getElementById('statusTabs');
+    const cOften = appData.recipes.filter(r => r.status === 'often').length;
+    const cTried = appData.recipes.filter(r => r.status === 'tried').length;
+    const cWant  = appData.recipes.filter(r => r.status === 'want').length;
+
+    container.innerHTML = `
+      <button class="status-chip ${activeStatusFilter === 'ALL' ? 'active' : ''}" onclick="selectStatusFilter('ALL')">Любой статус</button>
+      <button class="status-chip ${activeStatusFilter === 'often' ? 'active' : ''}" onclick="selectStatusFilter('often')">🔥 Готовлю часто (${cOften})</button>
+      <button class="status-chip ${activeStatusFilter === 'tried' ? 'active' : ''}" onclick="selectStatusFilter('tried')">✅ Пробовала (${cTried})</button>
+      <button class="status-chip ${activeStatusFilter === 'want' ? 'active' : ''}" onclick="selectStatusFilter('want')">📌 Попробовать (${cWant})</button>
+    `;
+  }
+
   function selectCategory(cat) {
     activeCategory = cat;
     renderCategories();
+    renderRecipes();
+  }
+
+  function selectStatusFilter(st) {
+    activeStatusFilter = st;
+    renderStatusTabs();
     renderRecipes();
   }
 
@@ -853,8 +1203,9 @@
     const grid = document.getElementById('recipeGrid');
 
     const filtered = appData.recipes.filter(r => {
-      const matchCat = activeCategory === 'ALL' || r.category === activeCategory;
-      if (!matchCat) return false;
+      if (activeCategory === 'FAV' && !r.favorite) return false;
+      if (activeCategory !== 'ALL' && activeCategory !== 'FAV' && r.category !== activeCategory) return false;
+      if (activeStatusFilter !== 'ALL' && r.status !== activeStatusFilter) return false;
       if (!query) return true;
 
       const inTitle = (r.title || '').toLowerCase().includes(query);
@@ -866,28 +1217,49 @@
     if (filtered.length === 0) {
       grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">
         <div style="font-size:36px; margin-bottom:8px;">🍽️</div>
-        <div>Рецептов пока не найдено</div>
+        <div>По выбранным фильтрам рецептов не найдено</div>
       </div>`;
       return;
     }
 
-    grid.innerHTML = filtered.map(r => `
-      <div class="recipe-card" onclick="openViewModal('${r.id}')">
-        <div>
-          <div class="card-cat">${escapeHtml(r.category || 'Без раздела')}</div>
-          <h3 class="card-title">${escapeHtml(r.title)}</h3>
-          ${(r.tags && r.tags.length) ? `<div class="tags-row">${r.tags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+    grid.innerHTML = filtered.map(r => {
+      const hasPhoto = Boolean(r.photo);
+      const favIcon = r.favorite ? '❤️' : '🤍';
+      const stMeta = r.status && STATUS_META[r.status] ? STATUS_META[r.status] : null;
+      const ratingVal = Number(r.rating) || 0;
+
+      const badgesHtml = (stMeta || ratingVal > 0) ? `
+        <div class="card-badges">
+          ${stMeta ? `<span class="status-badge ${stMeta.cls}">${stMeta.label}</span>` : ''}
+          ${ratingVal > 0 ? `<span class="rating-badge">⭐ ${ratingVal}/5</span>` : ''}
         </div>
-        <div class="card-meta">
-          ${r.time ? `<span>⏱ ${escapeHtml(r.time)}</span>` : ''}
-          ${r.yield ? `<span>⚖️ ${escapeHtml(r.yield)}</span>` : ''}
-          ${(r.kbju && r.kbju.kcal) ? `<span>🔥 ${escapeHtml(r.kbju.kcal)} ккал</span>` : ''}
+      ` : '';
+
+      return `
+        <div class="recipe-card ${hasPhoto ? 'has-photo' : ''}" onclick="openViewModal('${r.id}')">
+          ${hasPhoto ? `<img class="card-thumb" src="${r.photo}" alt="${escapeHtml(r.title)}" loading="lazy">` : ''}
+          <div class="card-content">
+            <div>
+              <div class="card-top-row">
+                <div class="card-cat">${escapeHtml(r.category || 'Без раздела')}</div>
+                <button type="button" class="fav-toggle" onclick="toggleFavorite('${r.id}', event)" title="В избранное">${favIcon}</button>
+              </div>
+              <h3 class="card-title">${escapeHtml(r.title)}</h3>
+              ${badgesHtml}
+              ${(r.tags && r.tags.length) ? `<div class="tags-row">${r.tags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+            </div>
+            <div class="card-meta">
+              ${r.time ? `<span>⏱ ${escapeHtml(r.time)}</span>` : ''}
+              ${r.yield ? `<span>⚖️ ${escapeHtml(r.yield)}</span>` : ''}
+              ${(r.kbju && r.kbju.kcal) ? `<span>🔥 ${escapeHtml(r.kbju.kcal)} ккал</span>` : ''}
+            </div>
+          </div>
         </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
   }
 
-  // --- 4. ПРОСМОТР РЕЦЕПТА И ПЕРЕСЧЁТ ---
+  // --- 5. ПРОСМОТР РЕЦЕПТА И ПЕРЕСЧЁТ ---
   function openViewModal(id) {
     const recipe = appData.recipes.find(r => r.id === id);
     if (!recipe) return;
@@ -895,6 +1267,8 @@
     currentScaleFactor = 1;
 
     document.getElementById('viewTitle').textContent = recipe.title;
+    updateViewFavButton(recipe.favorite);
+    document.getElementById('viewFavBtn').onclick = () => toggleFavorite(recipe.id);
     document.getElementById('editRecipeBtn').onclick = () => {
       closeModal('viewModal');
       openEditorModal(recipe.id);
@@ -909,12 +1283,17 @@
     const r = currentViewingRecipe;
     const basePortions = parseFloat(r.portions) || 1;
     const currentPortions = +(basePortions * currentScaleFactor).toFixed(2);
+    const curRating = Number(r.rating) || 0;
+
+    const starsHtml = [1, 2, 3, 4, 5].map(num => `
+      <button type="button" class="star-btn ${num <= curRating ? 'active' : ''}" onclick="quickSetRating('${r.id}', ${num})">★</button>
+    `).join('');
 
     let kbjuHtml = '';
     if (r.kbju && (r.kbju.kcal || r.kbju.protein || r.kbju.fat || r.kbju.carbs)) {
       kbjuHtml = `
         <div class="detail-section">
-          <h3>Пищевая ценность</h3>
+          <h3>Пищевая ценность (на 100 г)</h3>
           <div class="kbju-grid">
             <div class="kbju-box"><div class="kbju-val">${escapeHtml(r.kbju.kcal || '—')}</div><div class="kbju-lbl">Ккал</div></div>
             <div class="kbju-box"><div class="kbju-val">${escapeHtml(r.kbju.protein || '—')}</div><div class="kbju-lbl">Белки</div></div>
@@ -951,6 +1330,7 @@
 
     document.getElementById('viewBody').innerHTML = `
       <div class="detail-section">
+        ${r.photo ? `<img class="detail-photo" src="${r.photo}" alt="${escapeHtml(r.title)}">` : ''}
         <div class="card-cat">${escapeHtml(r.category || '')}</div>
         <h2 style="margin:0 0 10px; font-size:21px;">${escapeHtml(r.title)}</h2>
         <div class="card-meta">
@@ -958,6 +1338,22 @@
           ${r.yield ? `<span>⚖️ Выход: <b>${escapeHtml(r.yield)}</b></span>` : ''}
         </div>
         ${(r.tags && r.tags.length) ? `<div class="tags-row" style="margin-top:10px;">${r.tags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+      </div>
+
+      <div class="detail-section">
+        <h3>Мои отметки и оценка</h3>
+        <div class="status-selector" style="margin-bottom:12px;">
+          <button type="button" class="status-opt-btn ${r.status === 'often' ? 'selected-often' : ''}" onclick="quickSetStatus('${r.id}', 'often')">🔥 Готовлю часто</button>
+          <button type="button" class="status-opt-btn ${r.status === 'tried' ? 'selected-tried' : ''}" onclick="quickSetStatus('${r.id}', 'tried')">✅ Пробовала</button>
+          <button type="button" class="status-opt-btn ${r.status === 'want' ? 'selected-want' : ''}" onclick="quickSetStatus('${r.id}', 'want')">📌 Попробовать</button>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <span style="font-size:13px; color:var(--text-muted); font-weight:600;">Оценка вкуса:</span>
+          <div class="stars-row">
+            ${starsHtml}
+            ${curRating > 0 ? `<span style="font-weight:700; font-size:14px; margin-left:4px; color:#b45309;">${curRating}/5</span>` : ''}
+          </div>
+        </div>
       </div>
 
       ${kbjuHtml}
@@ -1019,10 +1415,105 @@
     saveData();
     closeModal('viewModal');
     renderCategories();
+    renderStatusTabs();
     renderRecipes();
   }
 
-  // --- 5. РЕДАКТОР РЕЦЕПТА ---
+  // --- 6. ФОТО, СТАТУС И ОЦЕНКА В РЕДАКТОРЕ ---
+  function handlePhotoSelect(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const MAX_W = 800;
+        let w = img.width;
+        let h = img.height;
+        if (w > MAX_W) {
+          h = Math.round((h * MAX_W) / w);
+          w = MAX_W;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        currentEditPhotoData = canvas.toDataURL('image/jpeg', 0.78);
+        updateEditorPhotoUI();
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  }
+
+  function removeEditPhoto() {
+    currentEditPhotoData = '';
+    updateEditorPhotoUI();
+  }
+
+  function updateEditorPhotoUI() {
+    const emptyState = document.getElementById('photoEmptyState');
+    const previewState = document.getElementById('photoPreviewState');
+    const previewImg = document.getElementById('editPhotoPreview');
+    if (currentEditPhotoData) {
+      previewImg.src = currentEditPhotoData;
+      emptyState.style.display = 'none';
+      previewState.style.display = 'block';
+    } else {
+      previewImg.src = '';
+      emptyState.style.display = 'block';
+      previewState.style.display = 'none';
+    }
+  }
+
+  function toggleEditorFavorite() {
+    currentEditFavorite = !currentEditFavorite;
+    updateEditorFavoriteUI();
+  }
+
+  function updateEditorFavoriteUI() {
+    const btn = document.getElementById('editFavToggleBtn');
+    if (currentEditFavorite) {
+      btn.textContent = '❤️ В избранном';
+      btn.style.background = '#fdeaea';
+      btn.style.color = '#e03e52';
+    } else {
+      btn.textContent = '🤍 В избранное';
+      btn.style.background = 'var(--surface-alt)';
+      btn.style.color = 'var(--text)';
+    }
+  }
+
+  function setEditorStatus(val) {
+    currentEditStatus = (currentEditStatus === val) ? '' : val;
+    updateEditorStatusUI();
+  }
+
+  function updateEditorStatusUI() {
+    document.querySelectorAll('#editStatusSelector .status-opt-btn').forEach(btn => {
+      const v = btn.getAttribute('data-val');
+      btn.className = 'status-opt-btn';
+      if (v === currentEditStatus) {
+        btn.classList.add('selected-' + v);
+      }
+    });
+  }
+
+  function setEditorRating(val) {
+    currentEditRating = (currentEditRating === val) ? 0 : val;
+    updateEditorRatingUI();
+  }
+
+  function updateEditorRatingUI() {
+    const row = document.getElementById('editStarsRow');
+    row.innerHTML = [1, 2, 3, 4, 5].map(num => `
+      <button type="button" class="star-btn ${num <= currentEditRating ? 'active' : ''}" onclick="setEditorRating(${num})">★</button>
+    `).join('') + (currentEditRating > 0 ? `<span style="font-weight:700; font-size:14px; margin-left:6px; color:#b45309;">${currentEditRating}/5</span>` : '');
+  }
+
+  // --- 7. РЕДАКТОР РЕЦЕПТА ---
   function openEditorModal(id = null) {
     const catSelect = document.getElementById('editCategory');
     catSelect.innerHTML = appData.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
@@ -1037,6 +1528,11 @@
       document.getElementById('editorHeaderTitle').textContent = 'Редактировать рецепт';
       document.getElementById('editId').value = r.id;
       document.getElementById('editTitle').value = r.title || '';
+      currentEditPhotoData = r.photo || '';
+      currentEditFavorite = Boolean(r.favorite);
+      currentEditStatus = r.status || '';
+      currentEditRating = Number(r.rating) || 0;
+
       if (r.category && !appData.categories.includes(r.category)) {
         catSelect.innerHTML += `<option value="${escapeHtml(r.category)}">${escapeHtml(r.category)}</option>`;
       }
@@ -1057,7 +1553,12 @@
       document.getElementById('editorHeaderTitle').textContent = 'Новый рецепт';
       document.getElementById('editId').value = '';
       document.getElementById('editTitle').value = '';
-      catSelect.value = activeCategory !== 'ALL' ? activeCategory : (appData.categories[0] || '');
+      currentEditPhotoData = '';
+      currentEditFavorite = (activeCategory === 'FAV');
+      currentEditStatus = (activeStatusFilter !== 'ALL') ? activeStatusFilter : '';
+      currentEditRating = 0;
+
+      catSelect.value = (activeCategory !== 'ALL' && activeCategory !== 'FAV') ? activeCategory : (appData.categories[0] || '');
       document.getElementById('editTime').value = '';
       document.getElementById('editPortions').value = 2;
       document.getElementById('editYield').value = '';
@@ -1073,6 +1574,10 @@
       addStepRow();
     }
 
+    updateEditorPhotoUI();
+    updateEditorFavoriteUI();
+    updateEditorStatusUI();
+    updateEditorRatingUI();
     openModal('editorModal');
   }
 
@@ -1134,6 +1639,10 @@
     const recipeObj = {
       id,
       title,
+      photo: currentEditPhotoData || '',
+      favorite: currentEditFavorite,
+      status: currentEditStatus,
+      rating: currentEditRating,
       category: document.getElementById('editCategory').value,
       time: document.getElementById('editTime').value.trim(),
       portions: parseFloat(document.getElementById('editPortions').value) || 1,
@@ -1160,10 +1669,11 @@
     saveData();
     closeModal('editorModal');
     renderCategories();
+    renderStatusTabs();
     renderRecipes();
   }
 
-  // --- 6. УПРАВЛЕНИЕ РАЗДЕЛАМИ ---
+  // --- 8. УПРАВЛЕНИЕ РАЗДЕЛАМИ ---
   function openCategoriesModal() {
     renderCategoriesManage();
     openModal('categoriesModal');
@@ -1222,7 +1732,7 @@
     renderRecipes();
   }
 
-  // --- 7. ИМПОРТ И ЭКСПОРТ JSON ---
+  // --- 9. ИМПОРТ И ЭКСПОРТ JSON ---
   function openBackupModal() {
     openModal('backupModal');
   }
@@ -1247,7 +1757,6 @@
         const imported = JSON.parse(e.target.result);
         let incomingRecipes = [];
 
-        // Поддержка и полной базы {recipes: [...]}, и массива рецептов [...], и одного объекта рецепта {...}
         if (Array.isArray(imported.recipes)) {
           incomingRecipes = imported.recipes;
           if (Array.isArray(imported.categories)) {
@@ -1271,6 +1780,10 @@
           }
           const newRec = {
             ...rec,
+            favorite: Boolean(rec.favorite),
+            photo: rec.photo || '',
+            status: rec.status || '',
+            rating: Number(rec.rating) || 0,
             id: 'rec-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)
           };
           appData.recipes.unshift(newRec);
@@ -1279,6 +1792,7 @@
 
         saveData();
         renderCategories();
+        renderStatusTabs();
         renderRecipes();
         closeModal('backupModal');
         alert(`Успешно добавлено рецептов: ${addedCount}`);
@@ -1290,7 +1804,7 @@
     reader.readAsText(file);
   }
 
-  // --- 8. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ---
+  // --- 10. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ---
   function openModal(id) {
     document.getElementById(id).classList.add('open');
   }
@@ -1312,8 +1826,8 @@
     return Number.isInteger(num) ? num : +num.toFixed(1);
   }
 
-  // Инициализация
   renderCategories();
+  renderStatusTabs();
   renderRecipes();
 </script>
 </body>
