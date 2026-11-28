@@ -1,0 +1,9 @@
+{
+  "name": "Мои Рецепты",
+  "short_name": "Рецепты",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f4f0",
+  "theme_color": "#c85a32",
+  "orientation": "portrait"
+}
